@@ -1,0 +1,12 @@
+{
+  "name": "memmo.info",
+  "short_name": "memmo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e90ff",
+  "icons": [
+    { "src": "/static/icons/icon-192.png", "sizes": "100x56", "type": "image/png" },
+    { "src": "/static/icons/icon-512.png", "sizes": "116x101", "type": "image/png" }
+  ]
+}

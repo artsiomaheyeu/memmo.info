@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+  <article>
+    <h2>Congratulations, your record is saved!</h2>
+
+    <p>To read it, go to: 
+      <!-- кликабельная ссылка в новой вкладке -->
+      <a id="readLink" href="{{ read_url }}" target="_blank" rel="noopener" class="mono">{{ read_url }}</a>
+    </p>
+
+    <!-- QR -->
+    <img class="qr" alt="QR" width="256" height="256"
+         src="data:image/png;base64,{{ qr_b64 }}">
+
+    <p class="muted">
+      This text can be edited with the link preserved (<code>&update</code>), 
+      or a new link can be generated.
+    </p>
+
+    <p>
+      <a href="{{ read_url }}" target="_blank" rel="noopener"><button type="button">Read</button></a>
+      <a href="/"><button type="button">Return to main page</button></a>
+      <!-- Кнопка копирования -->
+      <button id="shareBtn" type="button">Share</button>
+    </p>
+
+    <!-- Небольшой тост -->
+    <div id="toast" role="status" aria-live="polite" style="
+      position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px);
+      background:#111; color:#fff; padding:10px 14px; border-radius:10px; opacity:0;
+      transition:opacity .2s, transform .2s; pointer-events:none; z-index:9999; font-size:.95rem;">
+      Link copied to clipboard
+    </div>
+
+    <!-- <details>
+      <summary>Advanced</summary>
+      <ul>
+        <li>Edit in-place: <code>{{ read_url }}?update</code></li>
+        <li>Delete: <code>{{ read_url }}?kill</code></li>
+        <li>Fork with a new link: <a href="/{{ memo.id }}/fork">/{{ memo.id }}/fork</a></li>
+      </ul>
+      <p class="muted">Version: {{ memo.version }} | SHA256(text): {{ memo.content_hash }}</p>
+    </details> -->
+  </article>
+
+  <script>
+    (function(){
+      const url = "{{ read_url|escapejs }}";
+      const btn = document.getElementById('shareBtn');
+      const toast = document.getElementById('toast');
+
+      function showToast(msg){
+        toast.textContent = msg || 'Link copied to clipboard';
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateX(-50%) translateY(0)';
+        setTimeout(()=>{
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(-50%) translateY(20px)';
+        }, 1800);
+      }
+
+      btn.addEventListener('click', async () => {
+        // если доступен Web Share API — покажем системный шэр (на мобильных)
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'memmo', url });
+            return;
+          } catch(e) {
+            // если пользователь отменил — просто скопируем
+          }
+        }
+        // копирование в буфер обмена
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('Link copied to clipboard');
+        } catch (err) {
+          // Фолбэк (старые браузеры)
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast('Link copied to clipboard'); }
+          finally { document.body.removeChild(ta); }
+        }
+      });
+    })();
+  </script>
+{% endblock %}
